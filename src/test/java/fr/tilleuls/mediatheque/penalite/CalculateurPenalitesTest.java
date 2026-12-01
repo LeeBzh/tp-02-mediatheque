@@ -36,15 +36,15 @@ class CalculateurPenalitesTest {
     }
 
     @Test
-    void pas_de_penalite_si_le_document_est_rendu_en_avance() {
+    void pas_de_penalite_si_le_document_est_rendu_a_temps() {
         assertEquals(new BigDecimal("0.00"),
-                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.minusDays(4)));
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU));
     }
 
     @Test
-    void un_retour_le_jour_prevu_ne_genere_pas_de_penalite() {
+    void pas_de_penalite_si_le_document_est_rendu_en_avance() {
         assertEquals(new BigDecimal("0.00"),
-                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU));
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.minusDays(4)));
     }
 
     @Test
