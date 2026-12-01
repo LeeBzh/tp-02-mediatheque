@@ -10,15 +10,61 @@ décisions, pas un roman.
 ## MED-201 - La pénalité de Mme Lefèvre
 
 **Étape 1 (tests à partir du code)**
-- Prompt :
-- Résultat des tests :
+- Prompt : Peux-tu générer des tests JUnit 5 pour couvrir cette classe ?
+- Copilot propose la correction nécessaire au cas de Mme Lefebvre (deny pour l'exercice)
+- Résultat des tests : Les 10 tests de CalculateurPenalitesTest passent
 
 **Étape 2 (tests à partir de la spécification)**
 - Prompt :
+
+ Pénalités de retard
+
+ **Tolérance de 3 jours** : un document rendu avec 3 jours de retard ou moins  
+  n'entraîne aucune pénalité.
+ Au-delà, seuls les jours **au-delà de la tolérance** sont facturés.  
+  Exemple : un livre rendu avec 5 jours de retard → 2 jours facturés → 0,40 €.
+Les **enfants** ne paient jamais de pénalité.
+Le montant est plafonné à **5,00 € par emprunt**.
+Tarifs par jour : livre et BD 0,20 €, DVD 0,50 € (`src/main/resources/penalites.properties`).  Peux tu générer des tests unitaires Junit 5 à partir de ces spécifications pour cette classe :
+```java
+public class CalculateurPenalites {
+
+    private static final BigDecimal AUCUNE_PENALITE = BigDecimal.ZERO.setScale(2);
+
+    private final GrilleTarifaire grille;
+
+    public CalculateurPenalites(GrilleTarifaire grille) {
+        this.grille = grille;
+    }
+
+    public BigDecimal calculer(Emprunt emprunt, LocalDate dateRetour) {
+        if (emprunt.adherent().categorie() == Categorie.ENFANT) {
+            return AUCUNE_PENALITE;
+        }
+        long joursFacturables = joursDeRetard(emprunt, dateRetour) - grille.joursTolerance();
+        if (joursFacturables <= 0) {
+            return AUCUNE_PENALITE;
+        }
+        BigDecimal tarif = grille.tarifParJour(emprunt.document().type());
+        return plafonner(tarif.multiply(BigDecimal.valueOf(joursFacturables)));
+    }
+```
+
 - Résultat des tests :
+
+Failures:
+CalculateurPenalitesTest.cinq_jours_de_retard_facturent_seulement_deux_jours:69 expected: <0.40> but was: <0.60>
+CalculateurPenalitesTest.cinq_jours_de_retard_facturent_seulement_deux_jours:69 expected: <0.40> but was: <0.60>
+CalculateurPenalitesTest.cinq_jours_de_retard_facturent_seulement_deux_jours:69 expected: <1.00> but was: <1.50>
+CalculateurPenalitesTest.un_retard_de_quatre_jours_facture_un_jour:58 expected: <0.20> but was: <0.40>
+CalculateurPenalitesTest.un_retard_de_trois_jours_reste_dans_la_tolerance:52 expected: <0.00> but was: <0.20>
+
+
+[ERROR] Tests run: 22, Failures: 5, Errors: 0, Skipped: 0
 
 **Pourquoi les tests de l'étape 1 étaient verts :**
 
+Tests incohérents avec la spécification (le jour d’échéance est compté comme retard, et le DVD est tarifé à 0,30 €).
 ## MED-202 - Mesurer la force des tests
 
 | | Avant | Après |
