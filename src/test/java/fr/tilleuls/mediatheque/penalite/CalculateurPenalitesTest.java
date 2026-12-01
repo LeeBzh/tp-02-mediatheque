@@ -6,13 +6,14 @@ import fr.tilleuls.mediatheque.model.Document;
 import fr.tilleuls.mediatheque.model.Emprunt;
 import fr.tilleuls.mediatheque.model.TypeDocument;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CalculateurPenalitesTest {
 
@@ -20,7 +21,8 @@ class CalculateurPenalitesTest {
 
     private final GrilleTarifaire grille = new GrilleTarifaire(
             Map.of(TypeDocument.LIVRE, new BigDecimal("0.20"),
-                   TypeDocument.DVD, new BigDecimal("0.30")),
+                   TypeDocument.BD, new BigDecimal("0.20"),
+                   TypeDocument.DVD, new BigDecimal("0.50")),
             new BigDecimal("5.00"),
             3);
 
@@ -34,21 +36,38 @@ class CalculateurPenalitesTest {
     }
 
     @Test
-    void pas_de_penalite_si_le_document_est_rendu_a_temps() {
-        assertEquals(new BigDecimal("0.00"), calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU));
-    }
-
-    @Test
     void pas_de_penalite_si_le_document_est_rendu_en_avance() {
         assertEquals(new BigDecimal("0.00"),
                 calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.minusDays(4)));
     }
 
     @Test
-    void un_retard_au_dela_de_la_tolerance_est_facture() {
-        BigDecimal montant = calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(6));
+    void un_retour_le_jour_prevu_ne_genere_pas_de_penalite() {
+        assertEquals(new BigDecimal("0.00"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU));
+    }
 
-        assertTrue(montant.signum() > 0);
+    @Test
+    void un_retard_de_trois_jours_reste_dans_la_tolerance() {
+        assertEquals(new BigDecimal("0.00"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(3)));
+    }
+
+    @Test
+    void un_retard_de_quatre_jours_facture_un_jour() {
+        assertEquals(new BigDecimal("0.20"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(4)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "LIVRE, 0.40",
+            "BD, 0.40",
+            "DVD, 1.00"
+    })
+    void cinq_jours_de_retard_facturent_seulement_deux_jours(TypeDocument type, BigDecimal montantAttendu) {
+        assertEquals(montantAttendu,
+                calculateur.calculer(empruntDe(type), RETOUR_PREVU.plusDays(5)));
     }
 
     @Test
