@@ -63,19 +63,21 @@ CalculateurPenalitesTest.un_retard_de_trois_jours_reste_dans_la_tolerance:52 exp
 [ERROR] Tests run: 22, Failures: 5, Errors: 0, Skipped: 0
 
 **Pourquoi les tests de l'étape 1 étaient verts :**
-
-Tests incohérents avec la spécification (le jour d’échéance est compté comme retard, et le DVD est tarifé à 0,30 €).
+Le code ne correspond pas à la spécification.
+Tests alignés sur le code donc verts à l'étape 1 mais incohérents avec la spécification (le jour d’échéance est compté comme retard, et le DVD est tarifé à 0,30 €).
 ## MED-202 - Mesurer la force des tests
 
 | | Avant | Après |
 |---|---|---|
-| Couverture de lignes | | |
-| Score de mutation | | |
+| Couverture de lignes |90/122 | |
+| Score de mutation |35/49 | |
 
 **Mutants survivants**
 
 | Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
 |---|---|---|
+| EmpruntRepositoryEnMemoire|lambda$nombreEmpruntsEnCours$1 | |
+| | | |
 | | | |
 
 **Test proposé par l'IA, modifié ou rejeté :**

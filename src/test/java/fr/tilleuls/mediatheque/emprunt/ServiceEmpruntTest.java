@@ -65,6 +65,20 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    void les_emprunts_des_autres_adherents_ne_sont_pas_comptabilises_dans_le_quota() {
+        Adherent autre = new Adherent("A-0051", "Paul Durand", Categorie.ADULTE);
+        for (int i = 1; i <= 5; i++) {
+            service.emprunter(autre, livre("L-040" + i));
+        }
+
+        Emprunt emprunt = service.emprunter(adulte, livre("L-0410"));
+
+        assertEquals(adulte, emprunt.adherent());
+        assertEquals(5, repository.nombreEmpruntsEnCours(autre.numero()));
+        assertEquals(1, repository.nombreEmpruntsEnCours(adulte.numero()));
+    }
+
+    @Test
     void un_etudiant_peut_emprunter_jusqu_a_huit_documents() {
         Adherent etudiant = new Adherent("S-0310", "Nadia Benali", Categorie.ETUDIANT);
         for (int i = 1; i <= 8; i++) {

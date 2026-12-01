@@ -54,6 +54,20 @@ class CalculateurPenalitesTest {
     }
 
     @Test
+    void aucun_tarif_n_est_requis_si_le_retard_est_dans_la_tolerance() {
+        GrilleTarifaire grilleSansTarifDvd = new GrilleTarifaire(
+                Map.of(TypeDocument.LIVRE, new BigDecimal("0.20")),
+                new BigDecimal("5.00"),
+                3);
+        CalculateurPenalites calculateurSansTarifDvd = new CalculateurPenalites(grilleSansTarifDvd);
+        Document dvd = new Document("V-0001", "Le Voyage de Chihiro", TypeDocument.DVD);
+        Emprunt emprunt = new Emprunt(adulte, dvd, RETOUR_PREVU.minusDays(7), RETOUR_PREVU);
+
+        assertEquals(new BigDecimal("0.00"),
+                calculateurSansTarifDvd.calculer(emprunt, RETOUR_PREVU.plusDays(3)));
+    }
+
+    @Test
     void un_retard_de_quatre_jours_facture_un_jour() {
         assertEquals(new BigDecimal("0.20"),
                 calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(4)));
