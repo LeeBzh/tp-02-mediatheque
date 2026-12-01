@@ -88,18 +88,28 @@ Tests alignés sur le code donc verts à l'étape 1 mais incohérents avec la sp
 
 | Règle | Cas | Type (nominal, limite, erreur) |
 |---|---|---|
-| | | |
+|R1 |réserver un document au statut emprunté |nominal |
+|R1 |réserver un document au statut disponible | erreur |
+|R2 |réserver un document pour lequel j'ai déjà une réservation |erreur |
+|R2 |ne pas pouvoir réserver un document pour lequel j'ai déjà une réservation |nominal |
+|R3 |un adherent adulte reserve un troisieme document|nominal |
+|R3 |un adherent adulte reserve un quatrieme document | erreur|
+|R3 |un adherent enfant reserve un document | nominal|
+|R3 |un adherent enfant reserve un deuxieme document | erreur|
+|R4 |le statut du document réservé est en_attente |nominal |
+|R4|pour deux réservations sur un même document, date de réservation plus ancienne au statut en_attente | nominal|
 
 **Comparaison avec les tests générés par l'IA**
-- Trouvés par l'IA, pas par moi :
-- Trouvés par moi, pas par l'IA :
-- Règles supposées par l'IA, absentes de la spécification :
+- Prompt principal : donner la spécification complète, le squelette de `ServiceReservation` et ses dépôts, puis demander une suite JUnit 5 vérifiant toutes les règles R1 à R9.
+- Trouvés par l'IA, pas par moi : cas du lundi de fermeture, échéance inclusive le jour limite, et réservation suivante après expiration.
+- Trouvés par moi, pas par l'IA : l'exemple complet avec les dates du document.
+- Règles supposées par l'IA, absentes de la spécification : aucun message d'erreur exact n'est imposé ; les tests vérifient uniquement les éléments utiles du message.
 
 **Décisions validées par Nadia**
 
 | Question posée | Réponse de Nadia |
 |---|---|
-| | |
+| Une réservation disponible compte-t-elle dans le quota de trois réservations en cours ? | Décision retenue en attente de validation par Nadia : oui, une réservation disponible n'est pas encore retirée et reste en cours.|
 
 ## MED-204 - Quality gate de mutation
 
